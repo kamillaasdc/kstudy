@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KStudy — Seu espaço de desenvolvimento</title>
+<meta name="description" content="Plataforma pessoal de PDI para estudantes de tecnologia">
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --pink:#FFC5D3;--pink-dark:#e8839a;--pink-light:#fff0f4;--pink-mid:#ffd8e4;
+    --text:#2d2d2d;--text2:#666;--text3:#999;
+    --white:#fff;--bg:#fff8fa;--card:#fff;
+    --border:#f0d0db;--radius:12px;--sidebar:220px;
+    --green:#22c55e;--blue:#3b82f6;--amber:#f59e0b;--red:#ef4444;--purple:#a855f7;
+  }
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+  #root{display:flex;min-height:100vh}
+
+  /* SIDEBAR */
+  .sidebar{width:var(--sidebar);background:var(--white);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:100;overflow-y:auto}
+  .sidebar-logo{padding:20px 16px 12px;border-bottom:1px solid var(--border)}
+  .logo-text{font-size:22px;font-weight:700;color:var(--pink-dark);letter-spacing:-0.5px}
+  .logo-sub{font-size:11px;color:var(--text3);margin-top:2px}
+  .sidebar-nav{flex:1;padding:8px 0}
+  .nav-item{display:flex;align-items:center;gap:10px;padding:9px 16px;cursor:pointer;font-size:13.5px;color:var(--text2);border-radius:8px;margin:1px 8px;transition:all 0.15s;user-select:none}
+  .nav-item:hover{background:var(--pink-light);color:var(--pink-dark)}
+  .nav-item.active{background:var(--pink-light);color:var(--pink-dark);font-weight:500}
+  .nav-icon{font-size:16px;width:18px;text-align:center}
+  .sidebar-footer{padding:12px 16px;border-top:1px solid var(--border);font-size:11px;color:var(--text3)}
+
+  /* MAIN */
+  .main{margin-left:var(--sidebar);flex:1;padding:24px;min-height:100vh}
+  .page-header{margin-bottom:20px}
+  .page-title{font-size:22px;font-weight:700;color:var(--text)}
+  .page-sub{font-size:14px;color:var(--text2);margin-top:3px}
+
+  /* CARDS */
+  .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px}
+  .card-title{font-size:13px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:12px}
+
+  /* GRID */
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+  .grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+
+  /* STAT CARDS */
+  .stat{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;text-align:center}
+  .stat-val{font-size:26px;font-weight:700;color:var(--pink-dark)}
+  .stat-label{font-size:12px;color:var(--text3);margin-top:3px}
+
+  /* PROGRESS */
+  .progress-wrap{background:#f5e6ea;border-radius:99px;height:7px;overflow:hidden}
+  .progress-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--pink-dark),var(--pink));transition:width 0.4s}
+
+  /* BADGES */
+  .badge{display:inline-block;font-size:11px;font-weight:500;padding:2px 8px;border-radius:99px}
+  .badge-pink{background:var(--pink-light);color:var(--pink-dark)}
+  .badge-green{background:#dcfce7;color:#15803d}
+  .badge-blue{background:#dbeafe;color:#1d4ed8}
+  .badge-amber{background:#fef3c7;color:#92400e}
+  .badge-red{background:#fee2e2;color:#991b1b}
+  .badge-purple{background:#f3e8ff;color:#7e22ce}
+  .badge-gray{background:#f3f4f6;color:#374151}
+
+  /* BUTTONS */
+  .btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:8px;border:none;cursor:pointer;font-size:13px;font-weight:500;transition:all 0.15s}
+  .btn-primary{background:var(--pink-dark);color:#fff}
+  .btn-primary:hover{background:#d4607a}
+  .btn-ghost{background:transparent;color:var(--text2);border:1px solid var(--border)}
+  .btn-ghost:hover{background:var(--pink-light);color:var(--pink-dark);border-color:var(--pink)}
+
+  /* FORMS */
+  input,select,textarea{width:100%;padding:8px 11px;border:1px solid var(--border);border-radius:8px;font-size:13px;color:var(--text);background:var(--white);outline:none;transition:border 0.15s;font-family:inherit}
+  input:focus,select:focus,textarea:focus{border-color:var(--pink-dark)}
+  textarea{resize:vertical;min-height:80px}
+  label{font-size:12px;font-weight:500;color:var(--text2);margin-bottom:4px;display:block}
+  .form-group{margin-bottom:12px}
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+  /* MODAL */
+  .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.35);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px}
+  .modal{background:var(--white);border-radius:16px;width:100%;max-width:480px;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,0.2)}
+  .modal-header{padding:18px 20px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+  .modal-title{font-size:16px;font-weight:600}
+  .modal-close{background:none;border:none;cursor:pointer;font-size:18px;color:var(--text3);padding:4px}
+  .modal-body{padding:20px}
+  .modal-footer{padding:14px 20px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end}
+
+  /* TAGS */
+  .tag{display:inline-block;background:var(--pink-light);color:var(--pink-dark);font-size:11px;padding:2px 8px;border-radius:99px;margin:2px;font-weight:500}
+
+  /* ITEM ROWS */
+  .item-row{padding:11px 0;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+  .item-row:last-child{border-bottom:none}
+
+  /* TIMELINE */
+  .timeline-item{display:flex;gap:12px;padding:10px 0}
+  .timeline-dot{width:10px;height:10px;border-radius:50%;background:var(--pink-dark);flex-shrink:0;margin-top:5px}
+  .timeline-line{width:2px;background:var(--border);margin:0 4px;flex-shrink:0}
+
+  /* SECTION HEADER */
+  .sec-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .sec-title{font-size:16px;font-weight:600}
+
+  /* SKILL BAR */
+  .skill-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-bottom:10px}
+  .skill-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+  .skill-name{font-weight:600;font-size:14px}
+  .skill-pct{font-size:13px;color:var(--text2)}
+  .skill-bars{display:grid;gap:5px}
+  .skill-bar-wrap{display:flex;align-items:center;gap:8px}
+  .skill-bar-label{font-size:11px;color:var(--text3);width:50px;text-align:right}
+  .skill-bar-track{flex:1;background:#f5e6ea;border-radius:99px;height:8px;overflow:hidden}
+  .skill-bar-fill{height:100%;border-radius:99px}
+  .bar-atual{background:var(--pink-dark)}
+
+  /* PROJECT CARD */
+  .proj-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;display:flex;flex-direction:column;gap:10px}
+  .proj-title{font-size:15px;font-weight:600}
+  .proj-desc{font-size:13px;color:var(--text2);line-height:1.5}
+
+  /* REFLECTION */
+  .refl-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:12px;border-left:3px solid var(--pink-dark)}
+
+  /* STUDY */
+  .study-row{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px;display:flex;align-items:center;gap:12px;margin-bottom:8px}
+
+  /* CHART BAR */
+  .chart-bars{display:flex;align-items:flex-end;gap:8px;height:100px;padding:0 4px}
+  .chart-bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+  .chart-bar{width:100%;background:var(--pink);border-radius:4px 4px 0 0;min-height:4px;transition:height 0.3s}
+  .chart-bar-lbl{font-size:10px;color:var(--text3)}
+  .chart-val{font-size:10px;color:var(--pink-dark);font-weight:600}
+
+  /* EMPTY */
+  .empty{text-align:center;padding:40px 20px;color:var(--text3)}
+  .empty-icon{font-size:36px;margin-bottom:10px}
+  .empty-text{font-size:14px}
+
+  /* TABS */
+  .tabs{display:flex;gap:4px;padding:4px;background:var(--pink-light);border-radius:10px;margin-bottom:16px}
+  .tab{flex:1;padding:7px;text-align:center;font-size:13px;border-radius:7px;cursor:pointer;color:var(--text2);transition:all 0.15s}
+  .tab.active{background:var(--white);color:var(--pink-dark);font-weight:500;box-shadow:0 1px 4px rgba(0,0,0,0.08)}
+
+  /* PDI OBJECTIVE */
+  .obj-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-bottom:10px}
+  .obj-header{display:flex;align-items:flex-start;gap:10px;margin-bottom:8px}
+  .obj-check{width:18px;height:18px;border-radius:50%;border:2px solid var(--border);cursor:pointer;flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center}
+  .obj-check.done{background:var(--pink-dark);border-color:var(--pink-dark)}
+  .check-icon{color:#fff;font-size:10px}
+
+  /* PORTFOLIO */
+  .portfolio-section{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;margin-bottom:14px}
+
+  /* MOBILE */
+  @media(max-width:768px){
+    .sidebar{transform:translateX(-100%);transition:transform 0.3s}
+    .sidebar.open{transform:translateX(0)}
+    .main{margin-left:0;padding:16px;padding-top:56px}
+    .grid-4{grid-template-columns:1fr 1fr}
+    .grid-3{grid-template-columns:1fr}
+    .grid-2{grid-template-columns:1fr}
+    .form-row{grid-template-columns:1fr}
+    .mobile-menu-btn{display:flex!important}
+  }
+  .mobile-menu-btn{display:none;position:fixed;top:12px;left:12px;z-index:150;background:var(--pink-dark);color:#fff;border:none;border-radius:8px;padding:8px 12px;cursor:pointer;font-size:18px;align-items:center;justify-content:center}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+const{useState,useEffect}=React;
+const h=React.createElement;
+
+const LS=(k,d)=>{try{const v=localStorage.getItem('kstudy_'+k);return v?JSON.parse(v):d}catch{return d}};
+const SS=(k,v)=>{try{localStorage.setItem('kstudy_'+k,JSON.stringify(v))}catch{}};
+const uid=()=>Date.now()+'_'+Math.random().toString(36).slice(2,7);
+const today=()=>new Date().toISOString().slice(0,10);
+const fmt=(d)=>{if(!d)return'—';const[y,m,dd]=d.split('-');return`${dd}/${m}/${y}`};
+
+const SEED_GOALS=[
+  {id:'g1',title:'Aprender estruturas de dados',cat:'Programação',priority:'Alta',status:'Em andamento',progress:35,deadline:'2026-10-15',subtasks:[{id:'s1',text:'Arrays e listas',done:true},{id:'s2',text:'Pilhas e filas',done:false},{id:'s3',text:'Árvores',done:false}],notes:'Focando em C'},
+  {id:'g2',title:'Completar Cálculo 1',cat:'Acadêmico',priority:'Alta',status:'Em andamento',progress:50,deadline:'2026-09-30',subtasks:[],notes:''},
+  {id:'g3',title:'Criar portfólio no GitHub',cat:'Carreira',priority:'Média',status:'Não iniciado',progress:0,deadline:'2026-12-01',subtasks:[],notes:''},
+  {id:'g4',title:'Aprender Git e GitHub',cat:'Tecnologia',priority:'Média',status:'Concluído',progress:100,deadline:'2026-08-10',subtasks:[],notes:'Concluído!'},
+];
+const SEED_SKILLS=[
+  {id:'sk1',name:'C',cat:'Tecnologia',atual:40,desejado:80,desc:'Linguagem principal do curso'},
+  {id:'sk2',name:'Python',cat:'Tecnologia',atual:25,desejado:75,desc:'Aprendendo nas férias'},
+  {id:'sk3',name:'Git',cat:'Tecnologia',atual:60,desejado:90,desc:'Controle de versão'},
+  {id:'sk4',name:'HTML/CSS',cat:'Tecnologia',atual:55,desejado:80,desc:'Web básico'},
+  {id:'sk5',name:'Organização',cat:'Pessoal',atual:70,desejado:90,desc:'Gestão do tempo e tarefas'},
+  {id:'sk6',name:'Comunicação',cat:'Pessoal',atual:65,desejado:85,desc:''},
+];
+const SEED_PROJECTS=[
+  {id:'p1',name:'KStudy',desc:'Plataforma pessoal para organização dos estudos e desenvolvimento pessoal.',cat:'Pessoal',status:'Em desenvolvimento',start:'2026-08-01',end:'',techs:['React','JavaScript','CSS'],github:'',link:'',learned:'React e organização de projetos'},
+  {id:'p2',name:'Calculadora em C',desc:'Calculadora com operações básicas implementada em C.',cat:'Acadêmico',status:'Concluído',start:'2026-07-10',end:'2026-07-20',techs:['C'],github:'',link:'',learned:'Lógica de programação, funções em C'},
+];
+const SEED_STUDY=[
+  {id:'st1',date:'2026-08-13',materia:'Algoritmos e Programação 1',conteudo:'Estruturas de repetição e funções',horas:2.5,obs:''},
+  {id:'st2',date:'2026-08-12',materia:'Cálculo 1',conteudo:'Limites e continuidade',horas:1.5,obs:'Difícil, revisar'},
+  {id:'st3',date:'2026-08-11',materia:'Python',conteudo:'Listas e dicionários',horas:1,obs:''},
+  {id:'st4',date:'2026-08-10',materia:'Algoritmos e Programação 1',conteudo:'Ponteiros em C',horas:2,obs:''},
+];
+const SEED_REFLS=[
+  {id:'r1',date:'2026-08-13',title:'Semana produtiva',text:'Aprendi sobre estruturas de dados e resolvi exercícios de ponteiros. Sinto que estou evoluindo em C, mas preciso dedicar mais tempo ao Cálculo.',cat:'Semanal'},
+];
+const SEED_TIMELINE=[
+  {id:'t1',date:'2026-08-01',text:'Iniciou as férias de estudos'},
+  {id:'t2',date:'2026-07-20',text:'Completou a calculadora em C'},
+  {id:'t3',date:'2026-08-13',text:'Criou o projeto KStudy'},
+];
+const SEED_PDI={
+  short:[{id:'ps1',title:'Aprender estruturas de dados',desc:'Focar em arrays, listas, pilhas e filas em C',status:'Em andamento',prazo:'2026-10-01'},{id:'ps2',title:'Dominar Cálculo 1',desc:'Limites, derivadas e integrais',status:'Em andamento',prazo:'2026-09-30'}],
+  mid:[{id:'pm1',title:'Criar projetos completos',desc:'Desenvolver ao menos 3 projetos do zero',status:'Não iniciado',prazo:'2026-12-01'}],
+  long:[{id:'pl1',title:'Conseguir estágio',desc:'Na área de desenvolvimento de software',status:'Não iniciado',prazo:'2027-06-01'}],
+};
+const SEED_DISC=[
+  {id:'d1',nome:'Algoritmos e Programação 1',prof:'',semestre:'1º',ch:80,nota:'',freq:'',status:'Em andamento',obs:'Estudando nas férias'},
+  {id:'d2',nome:'Cálculo 1',prof:'',semestre:'1º',ch:80,nota:'',freq:'',status:'Em andamento',obs:'Difícil, precisando de ajuda'},
+];
+
+const priorityBadge=(p)=>({Alta:'badge badge-red',Média:'badge badge-amber',Baixa:'badge badge-green'}[p]||'badge badge-gray');
+const statusBadge=(s)=>({
+  'Concluído':'badge badge-green','Em andamento':'badge badge-blue','Não iniciado':'badge badge-gray',
+  'Pausado':'badge badge-amber','Ideia':'badge badge-purple','Planejamento':'badge badge-blue',
+  'Em desenvolvimento':'badge badge-blue','Concluída':'badge badge-green'
+}[s]||'badge badge-gray');
+
+const CATS=['Acadêmico','Programação','Tecnologia','Carreira','Projetos','Pessoal','Outros'];
+const STATS=['Não iniciado','Em andamento','Pausado','Concluído'];
+const PRIOS=['Alta','Média','Baixa'];
+
+const Modal=({open,onClose,title,children})=>{
+  if(!open)return null;
+  return h('div',{className:'modal-bg',onClick:(e)=>{if(e.target===e.currentTarget)onClose()}},
+    h('div',{className:'modal'},
+      h('div',{className:'modal-header'},
+        h('span',{className:'modal-title'},title),
+        h('button',{className:'modal-close',onClick:onClose},'✕')
+      ),
+      h('div',{className:'modal-body'},children)
+    )
+  );
+};
+
+const ProgBar=({pct,color})=>h('div',{className:'progress-wrap'},
+  h('div',{className:'progress-fill',style:{width:`${Math.min(pct||0,100)}%`,background:color||undefined}})
+);
+
+// ── DASHBOARD ──────────────────────────────────────────────────
+const Dashboard=({goals,skills,projects,study,reflections})=>{
+  const totalH=study.reduce((a,s)=>a+(s.horas||0),0);
+  const concl=goals.filter(g=>g.status==='Concluído').length;
+  const andamento=goals.filter(g=>g.status==='Em andamento').length;
+  const pdiPct=goals.length?Math.round(goals.reduce((a,g)=>a+(g.progress||0),0)/goals.length):0;
+  const upcoming=goals.filter(g=>g.status!=='Concluído'&&g.deadline).sort((a,b)=>a.deadline.localeCompare(b.deadline)).slice(0,3);
+  const materias={};
+  study.forEach(s=>{materias[s.materia]=(materias[s.materia]||0)+(s.horas||0)});
+  const last7=[];
+  for(let i=6;i>=0;i--){
+    const d=new Date();d.setDate(d.getDate()-i);
+    const ds=d.toISOString().slice(0,10);
+    const h2=study.filter(s=>s.date===ds).reduce((a,s)=>a+(s.horas||0),0);
+    last7.push({d:d.toLocaleDateString('pt-BR',{weekday:'short'}).slice(0,3),h:h2});
+  }
+  const maxDay=Math.max(...last7.map(x=>x.h),1);
+  const recentActs=[];
+  goals.filter(g=>g.status==='Concluído').slice(0,2).forEach(g=>recentActs.push({icon:'✅',text:`Meta concluída: ${g.title}`}));
+  study.slice(0,2).forEach(s=>recentActs.push({icon:'📚',text:`Estudou ${s.materia} por ${s.horas}h`}));
+  reflections.slice(0,1).forEach(r=>recentActs.push({icon:'📝',text:`Reflexão: ${r.title}`}));
+  return h('div',{},
+    h('div',{className:'page-header'},h('div',{className:'page-title'},'🏠 Dashboard'),h('div',{className:'page-sub'},'Resumo do seu desenvolvimento')),
+    h('div',{className:'grid-4',style:{marginBottom:16}},
+      h('div',{className:'stat'},h('div',{className:'stat-val'},`${pdiPct}%`),h('div',{className:'stat-label'},'PDI geral')),
+      h('div',{className:'stat'},h('div',{className:'stat-val'},goals.length),h('div',{className:'stat-label'},'Metas')),
+      h('div',{className:'stat'},h('div',{className:'stat-val'},projects.length),h('div',{className:'stat-label'},'Projetos')),
+      h('div',{className:'stat'},h('div',{className:'stat-val'},`${Math.round(totalH*10)/10}h`),h('div',{className:'stat-label'},'Horas estudadas'))
+    ),
+    h('div',{className:'grid-2',style:{marginBottom:16}},
+      h('div',{className:'card'},
+        h('div',{className:'card-title'},'Progresso do PDI'),
+        h('div',{style:{display:'flex',alignItems:'center',gap:10,marginBottom:12}},
+          h('div',{style:{flex:1}},h(ProgBar,{pct:pdiPct})),
+          h('span',{style:{fontWeight:700,color:'var(--pink-dark)',minWidth:36}},`${pdiPct}%`)
+        ),
+        h('div',{style:{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8}},
+          h('div',{style:{background:'var(--pink-light)',borderRadius:8,padding:'8px 10px',textAlign:'center'}},h('div',{style:{fontSize:20,fontWeight:700,color:'var(--pink-dark)'}},concl),h('div',{style:{fontSize:11,color:'var(--text3)'}},`de ${goals.length} metas concluídas`)),
+          h('div',{style:{background:'#dbeafe',borderRadius:8,padding:'8px 10px',textAlign:'center'}},h('div',{style:{fontSize:20,fontWeight:700,color:'#1d4ed8'}},andamento),h('div',{style:{fontSize:11,color:'var(--text3)'}},'em andamento')),
+          h('div',{style:{background:'#f3e8ff',borderRadius:8,padding:'8px 10px',textAlign:'center'}},h('div',{style:{fontSize:20,fontWeight:700,color:'#7e22ce'}},skills.length),h('div',{style:{fontSize:11,color:'var(--text3)'}},'habilidades')),
+          h('div',{style:{background:'#dcfce7',borderRadius:8,padding:'8px 10px',textAlign:'center'}},h('div',{style:{fontSize:20,fontWeight:700,color:'#15803d'}},`${Math.round(totalH*10)/10}h`),h('div',{style:{fontSize:11,color:'var(--text3)'}},'de estudo'))
+        )
+      ),
+      h('div',{className:'card'},
+        h('div',{className:'card-title'},'Horas esta semana'),
+        h('div',{className:'chart-bars'},
+          last7.map(d=>h('div',{key:d.d,className:'chart-bar-wrap'},
+            h('div',{className:'chart-val'},d.h>0?`${Math.round(d.h*10)/10}h`:''),
+            h('div',{className:'chart-bar',style:{height:`${d.h/maxDay*80}px`,background:d.h>0?'var(--pink-dark)':'var(--border)'}}),
+            h('div',{className:'chart-bar-lbl'},d.d)
+          ))
+        )
+      )
+    ),
+    h('div',{className:'grid-2'},
+      h('div',{className:'card'},
+        h('div',{className:'card-title'},'Metas próximas'),
+        upcoming.length===0?h('div',{style:{padding:'10px',color:'var(--text3)',fontSize:13}},'Nenhuma meta com prazo'):
+        upcoming.map(g=>h('div',{key:g.id,className:'item-row'},
+          h('div',{style:{flex:1}},
+            h('div',{style:{display:'flex',alignItems:'center',gap:6,marginBottom:4}},h('span',{style:{fontWeight:500,fontSize:13}},g.title),h('span',{className:priorityBadge(g.priority)},g.priority)),
+            h(ProgBar,{pct:g.progress}),
+            h('div',{style:{fontSize:11,color:'var(--text3)',marginTop:3}},`Prazo: ${fmt(g.deadline)}`)
+          )
+        ))
+      ),
+      h('div',{className:'card'},
+        h('div',{className:'card-title'},'Atividades recentes'),
+        recentActs.length===0?h('div',{style:{padding:'10px',color:'var(--text3)',fontSize:13}},'Nenhuma atividade'):
+        recentActs.map((a,i)=>h('div',{key:i,className:'item-row'},h('span',{style:{fontSize:18}},a.icon),h('div',{style:{fontSize:13}},a.text)))
+      )
+    )
+  );
+};
+
+// ── GOALS ──────────────────────────────────────────────────────
+const GoalForm=({init,onSave,onCancel})=>{
+  const[f,setF]=useState(init||{title:'',cat:'Acadêmico',priority:'Média',status:'Não iniciado',progress:0,deadline:'',notes:'',subtasks:[]});
+  const[sub,setSub]=useState('');
+  const upd=k=>e=>setF({...f,[k]:e.target.value});
+  const addSub=()=>{if(sub.trim()){setF({...f,subtasks:[...f.subtasks,{id:uid(),text:sub.trim(),done:false}]});setSub('')}};
+  const toggleSub=id=>setF({...f,subtasks:f.subtasks.map(s=>s.id===id?{...s,done:!s.done}:s)});
+  const delSub=id=>setF({...f,subtasks:f.subtasks.filter(s=>s.id!==id)});
+  return h('div',{},
+    h('div',{className:'form-group'},h('label',{},'Título'),h('input',{value:f.title,onChange:upd('title'),placeholder:'Nome da meta'})),
+    h('div',{className:'form-row'},
+      h('div',{className:'form-group'},h('label',{},'Categoria'),h('select',{value:f.cat,onChange:upd('cat')},CATS.map(c=>h('option',{key:c,value:c},c)))),
+      h('div',{className:'form-group'},h('label',{},'Prioridade'),h('select',{value:f.priority,onChange:upd('priority')},PRIOS.map(p=>h('option',{key:p,value:p},p))))
+    ),
+    h('div',{className:'form-row'},
+      h('div',{className:'form-group'},h('label',{},'Status'),h('select',{value:f.status,onChange:upd('status')},STATS.map(s=>h('option',{key:s,value:s},s)))),
+      h('div',{className:'form-group'},h('label',{},'Prazo'),h('input',{type:'date',value:f.deadline,onChange:upd('deadline')}))
+    ),
+    h('div',{className:'form-group'},h('label',{},`Progresso: ${f.progress}%`),h('input',{type:'range',min:0,max:100,step:1,value:f.progress,onChange:e=>setF({...f,progress:parseInt(e.target.value)})})),
+    h('div',{className:'form-group'},h('label',{},'Observações'),h('textarea',{value:f.notes,onChange:upd('notes'),placeholder:'Anotações...'})),
+    h('div',{className:'form-group'},
+      h('label',{},'Subtarefas'),
+      h('div',{style:{display:'flex',gap:6,marginBottom:8}},
+        h('input',{value:sub,onChange:e=>setSub(e.target.value),placeholder:'Nova subtarefa',onKeyDown:e=>{if(e.key==='Enter')addSub()}}),
+        h('button',{className:'btn btn-ghost',onClick:addSub,style:{whiteSpace:'nowrap'}},'+ Adicionar')
+      ),
+      f.subtasks.map(s=>h('div',{key:s.id,style:{display:'flex',alignItems:'center',gap:6,marginBottom:4}},
+        h('input',{type:'checkbox',checked:s.done,onChange:()=>toggleSub(s.id),style:{width:'auto'}}),
+        h('span',{style:{flex:1,fontSize:13,textDecoration:s.done?'line-through':'none',color:s.done?'var(--text3)':'var(--text)'}},s.text),
+        h('button',{onClick:()=>delSub(s.id),style:{background:'none',border:'none',cursor:'pointer',color:'var(--text3)',fontSize:14}},'✕')
+      ))
+    ),
+    h('div',{className:'modal-footer'},
+      h('button',{className:'btn btn-ghost',onClick:onCancel},'Cancelar'),
+      h('button',{className:'btn btn-primary',onClick:()=>onSave(f)},'Salvar')
+    )
+  );
+};
+
+const Goals=({goals,setGoals})=>{
+  const[modal,setModal]=useState(null);
+  const[edit,setEdit]=useState(null);
+  const[filterCat,setFilterCat]=useState('');
+  const[filterStat,setFilterStat]=useState('');
+  const[filterPrio,setFilterPrio]=useState('');
+  const save=(f)=>{
+    if(!f.title.trim())return;
+    if(edit){setGoals(goals.map(g=>g.id===edit.id?{...edit,...f}:g));setEdit(null)}
+    else{setGoals([{id:uid(),...f},...goals])}
+    setModal(null);
+  };
+  const del=(id)=>{if(confirm('Excluir esta meta?'))setGoals(goals.filter(g=>g.id!==id))};
+  const toggle=(id)=>setGoals(goals.map(g=>g.id===id?{...g,status:g.status==='Concluído'?'Em andamento':'Concluído',progress:g.status==='Concluído'?g.progress:100}:g));
+  const filtered=goals.filter(g=>(!filterCat||g.cat===filterCat)&&(!filterStat||g.status===filterStat)&&(!filterPrio||g.priority===filterPrio));
+  return h('div',{},
+    h('div',{className:'sec-hdr'},
+      h('div',{},h('div',{className:'page-title'},'✅ Metas'),h('div',{className:'page-sub'},`${goals.filter(g=>g.status==='Concluído').length} de ${goals.length} concluídas`)),
+      h('button',{className:'btn btn-primary',onClick:()=>{setEdit(null);setModal('new')}},'+ Nova meta')
+    ),
+    h('div',{style:{display:'flex',gap:8,marginBottom:14,flexWrap:'wrap'}},
+      h('select',{value:filterCat,onChange:e=>setFilterCat(e.target.value),style:{width:'auto'}},h('option',{value:''},'Todas as categorias'),...CATS.map(c=>h('option',{key:c,value:c},c))),
+      h('select',{value:filterStat,onChange:e=>setFilterStat(e.target.value),style:{width:'auto'}},h('option',{value:''},'Todos os status'),...STATS.map(s=>h('option',{key:s,value:s},s))),
+      h('select',{value:filterPrio,onChange:e=>setFilterPrio(e.target.value),style:{width:'auto'}},h('option',{value:''},'Todas as prioridades'),...PRIOS.map(p=>h('option',{key:p,value:p},p)))
+    ),
+    filtered.length===0?h('div',{className:'empty'},h('div',{className:'empty-icon'},'🎯'),h('div',{className:'empty-text'},'Nenhuma meta encontrada')):
+    filtered.map(g=>h('div',{key:g.id,className:'card',style:{marginBottom:10}},
+      h('div',{style:{display:'flex',alignItems:'flex-start',gap:10,marginBottom:8}},
+        h('div',{style:{cursor:'pointer',fontSize:18},onClick:()=>toggle(g.id)},g.status==='Concluído'?'✅':'⭕'),
+        h('div',{style:{flex:1}},
+          h('div',{style:{display:'flex',alignItems:'center',gap:6,flexWrap:'wrap',marginBottom:4}},
+            h('span',{style:{fontWeight:600,fontSize:14,textDecoration:g.status==='Concluído'?'line-through':'none'}},g.title),
+            h('span',{className:statusBadge(g.status)},g.status),
+            h('span',{className:priorityBadge(g.priority)},g.priority),
+            h('span',{className:'badge badge-gray'},g.cat)
+          ),
+          g.deadline&&h('div',{style:{fontSize:12,color:'var(--text3)',marginBottom:6}},`Prazo: ${fmt(g.deadline)}`),
+          h('div',{style:{display:'flex',alignItems:'center',gap:8}},
+            h('div',{style:{flex:1}},h(ProgBar,{pct:g.progress})),
+            h('span',{style:{fontSize:12,fontWeight:600,color:'var(--pink-dark)',minWidth:32}},`${g.progress}%`)
+          ),
+          g.subtasks&&g.subtasks.length>0&&h('div',{style:{marginTop:8}},
+            g.subtasks.map(s=>h('div',{key:s.id,style:{display:'flex',alignItems:'center',gap:5,fontSize:12,color:s.done?'var(--text3)':'var(--text)',textDecoration:s.done?'line-through':'none',marginBottom:2}},
+              h('span',{},s.done?'☑':'☐'),s.text
+            ))
+          )
+        ),
+        h('div',{style:{display:'flex',gap:4}},
+          h('button',{className:'btn btn-ghost',style:{padding:'4px 8px',fontSize:12},onClick:()=>{setEdit(g);setModal('edit')}},'✏️'),
+          h('button',{className:'btn btn-ghost',style:{padding:'4px 8px',fontSize:12},onClick:()=>del(g.id)},'🗑️')
+        )
+      )
+    )),
+    h(Modal,{open:modal==='new'||modal==='edit',onClose:()=>{setModal(null);setEdit(null)},title:edit?'Editar meta':'Nova meta'},
+      h(GoalForm,{init:edit||undefined,onSave:save,onCancel:()=>{setModal(null);setEdit(null)}})
+    )
+  );
+};
+
+// ── SKILLS ─────────────────────────────────────────────────────
+const SKILL_CATS=['Tecnologia','Pessoal'];
+const Skills=({skills,setSkills})=>{
+  const[modal,setModal]=useState(false);
+  const[edit,setEdit]=useState(null);
+  const[f,setF]=useState({name:'',cat:'Tecnologia',atual:0,desejado:80,desc:''});
+  const upd=k=>e=>setF({...f,[k]:e.target.type==='range'?Number(e.target.value):e.target.value});
+  const openNew=()=>{setEdit(null);setF({name:'',cat:'Tecnologia',atual:0,desejado:80,desc:''});setModal(true)};
+  const openEdit=(sk)=>{setEdit(sk);setF({...sk});setModal(true)};
+  const save=()=>{
+    if(!f.name.trim())return;
+    if(edit)setSkills(skills.map(s=>s.id===edit.id?{...edit,...f}:s));
+    else setSkills([{id:uid(),...f},...skills]);
+    setModal(false);
+  };
+  const del=(id)=>{if(confirm('Excluir habilidade?'))setSkills(skills.filter(s=>s.id!==id))};
+  return h('div',{},
+    h('div',{className:'sec-hdr'},
+      h('div',{},h('div',{className:'page-title'},'💻 Habilidades'),h('div',{className:'page-sub'},`${skills.length} habilidades cadastradas`)),
+      h('button',{className:'btn btn-primary',onClick:openNew},'+ Nova habilidade')
+    ),
+    SKILL_CATS.map(cat=>h('div',{key:cat,style:{marginBottom:20}},
+      h('div',{style:{fontSize:15,fontWeight:600,marginBottom:10,color:'var(--text2)'}},cat),
+      skills.filter(s=>s.cat===cat).length===0?h('div',{style:{color:'var(--text3)',fontSize:13,padding:'10px 0'}},'Nenhuma habilidade nesta categoria'):
+      skills.filter(s=>s.cat===cat).map(sk=>h('div',{key:sk.id,className:'skill-card'},
+        h('div',{className:'skill-header'},
+          h('div',{},h('div',{className:'skill-name'},sk.name),sk.desc&&h('div',{style:{fontSize:12,color:'var(--text3)',marginTop:2}},sk.desc)),
+          h('div',{style:{display:'flex',gap:4}},
+            h('button',{className:'btn btn-ghost',style:{padding:'4px 8px',fontSize:12},onClick:()=>openEdit(sk)},'✏️'),
+            h('button',{className:'btn btn-ghost',style:{padding:'4px 8px',fontSize:12},onClick:()=>del(sk.id)},'🗑️')
+          )
+        ),
+        h('div',{className:'skill-bars'},
+          h('div',{className:'skill-bar-wrap'},
+            h('div',{className:'skill-bar-label',style:{fontSize:11,color:'var(--pink-dark)'}},`Atual ${sk.atual}%`),
+            h('div',{className:'skill-bar-track'},h('div',{className:'skill-bar-fill bar-atual',style:{width:`${sk.atual}%`}}))
+          ),
+          h('div',{className:'skill-bar-wrap'},
+            h('div',{className:'skill-bar-label',style:{fontSize:11,color:'var(--text3)'}},`Meta ${sk.desejado}%`),
+            h('div',{className:'skill-bar-track'},h('div',{className:'skill-bar-fill',style:{width:`${sk.desejado}%`,background:'#fbbdd0'}}))
+          )
+        )
+      ))
+    )),
+    h(Modal,{open:modal,onClose:()=>setModal(false),title:edit?'Editar habilidade':'Nova habilidade'},
+      h('div',{className:'form-group'},h('label',{},'Nome'),h('input',{value:f.name,onChange:upd('name'),placeholder:'Ex: Python, Liderança...'})),
+      h('div',{className:'form-group'},h('label',{},'Categoria'),h('select',{value:f.cat,onChange:upd('cat')},SKILL_CATS.map(c=>h('option',{key:c,value:c},c)))),
+      h('div',{className:'form-group'},h('label',{},`Nível atual: ${f.atual}%`),h('input',{type:'range',min:0,max:100,step:1,value:f.atual,onChange:upd('atual')})),
+      h('div',{className:'form-group'},h('label',{},`Nível desejado: ${f.desejado}%`),h('input',{type:'range',min:0,max:100,step:1,value:f.desejado,onChange:upd('desejado')})),
+      h('div',{className:'form-group'},h('label',{},'Descrição'),h('input',{value:f.desc,onChange:upd('desc'),placeholder:'Opcional...'})),
+      h('div',{className:'modal-footer'},
+        h('button',{className:'btn btn-ghost',onClick:()=>setModal(false)},'Cancelar'),
+        h('button',{className:'btn btn-primary',onClick:save},'Salvar')
+      )
+    )
+  );
+};
+
+// ── PROJECTS ───────────────────────────────────────────────────
+const PROJ_STATS=['Ideia','Planejamento','Em desenvolvimento','Concluído','Pausado'];
+const PROJ_CATS=['Pessoal','Acadêmico','Profissional','Outros'];
+const Projects=({projects,setProjects})=>{
+  const[modal,setModal]=useState(false);
+  const[edit,setEdit]=useState(null);
+  const[techIn,setTechIn]=useState('');
+  const[f,setF]=useState({name:'',desc:'',cat:'Pessoal',status:'Em desenvolvimento',start:today(),end:'',techs:[],github:'',link:'',learned:''});
+  const upd=k=>e=>setF({...f,[k]:e.target.value});
+  const openNew=()=>{setEdit(null);setF({name:'',desc:'',cat:'Pessoal',status:'Em desenvolvimento',start:today(),end:'',techs:[],github:'',link:'',learned:''});setTechIn('');setModal(true)};
+  const openEdit=(p)=>{setEdit(p);setF({...p});setTechIn('');setModal(true)};
+  const addTech=()=>{if(techIn.trim()&&!f.techs.includes(techIn.trim())){setF({...f,techs:[...f.techs,techIn.trim()]});setTechIn('')}};
+  const rmTech=(t)=>setF({...f,techs:f.techs.filter(x=>x!==t)});
+  const save=()=>{
+    if(!f.name.trim())return;
+    if(edit)setProjects(projects.map(p=>p.id===edit.id?{...edit,...f}:p));
+    else setProjects([{id:uid(),...f},...projects]);
+    setModal(false);
+  };
+  const del=(id)=>{if(confirm('Excluir projeto?'))setProjects(projects.filter(p=>p.id!==id))};
+  return h('div',{},
+    h('div',{className:'sec-hdr'},
+      h('div',{},h('div',{className:'page-title'},'🚀 Projetos'),h('div',{className:'page-sub'},`${projects.length} projetos cadastrados`)),
+      h('button',{className:'btn btn-primary',onClick:openNew},'+ Novo projeto')
+    ),
+    projects.length===0?h('div',{className:'empty'},h('div',{className:'empty-icon'},'🚀'),h('div',{className:'empty-text'},'Nenhum projeto cadastrado')):
+    h('div',{className:'grid-2'},
+      projects.map(p=>h('div',{key:p.id,className:'proj-card'},
+        h('div',{style:{display:'flex',justifyContent:'space-between',alignItems:'flex-start'}},
+          h('div',{style:{flex:1}},h('div',{className:'proj-title'},p.name),h('div',{style:{marginTop:3}},h('span',{className:statusBadge(p.status)},p.status))),
+          h('div',{style:{display:'flex',gap:4}},
+            h('button',{className:'btn btn-ghost',style:{padding:'4px 8px',fontSize:12},onClick:()=>openEdit(p)},'✏️'),
+            h('button',{className:'btn btn-ghost',style:{padding:'4px 8px',fontSize:12},onClick:()=>del(p.id)},'🗑️')
+          )
+        ),
+        h('div',{className:'proj-desc'},p.desc),
+        p.techs&&p.techs.length>0&&h('div',{},p.techs.map(t=>h('span',{key:t,className:'tag'},t))),
+        p.start&&h('div',{style:{fontSize:11,color:'var(--text3)'}},`Início: ${fmt(p.start)}`+(p.end?` · Fim: ${fmt(p.end)}`:'')),
+        p.learned&&h('div',{style:{fontSize:12,color:'var(--text2)',marginTop:4}},`💡 ${p.learned}`)
+      ))
+    ),
+    h(Modal,{open:modal,onClose:()=>setModal(false),title:edit?'Editar projeto':'Novo projeto'},
+      h('div',{className:'form-group'},h('label',{},'Nome'),h('input',{value:f.name,onChange:upd('name'),placeholder:'Nome do projeto'})),
+      h('div',{className:'form-group'},h('label',{},'Descrição'),h('textarea',{value:f.desc,onChange:upd('desc'),placeholder:'O que é esse projeto?'})),
+      h('div',{className:'form-row'},
+        h('div',{className:'form-group'},h('label',{},'Categoria'),h('select',{value:f.cat,onChange:upd('cat')},PROJ_CATS.map(c=>h('option',{key:c,value:c},c)))),
+        h('div',{className:'form-group'},h('label',{},'Status'),h('select',{value:f.status,onChange:upd('status')},PROJ_STATS.map(s=>h('option',{key:s,value:s},s))))
+      ),
+      h('div',{className:'form-row'},
+        h('div',{className:'form-group'},h('label',{},'Início'),h('input',{type:'date',value:f.start,onChange:upd('start')})),
+        h('div',{className:'form-group'},h('label',{},'Conclusão'),h('input',{type:'date',value:f.end,onChange:upd('end')}))
+      ),
+      h('div',{className:'form-group'},
+        h('label',{},'Tecnologias'),
+        h('div',{style:{display:'flex',gap:6,marginBottom:6}},
+          h('input',{value:techIn,onChange:e=>setTechIn(e.target.value),placeholder:'Ex: React, Python...',onKeyDown:e=>{if(e.key==='Enter')addTech()}}),
+          h('button',{className:'btn btn-ghost',onClick:addTech},'Adicionar')
+        ),
+        h('div',{},f.techs.map(t=>h('span',{key:t,className:'tag',style:{cursor:'pointer'},onClick:()=>rmTech(t)},t+' ✕')))
+      ),
+      h('div',{className:'form-group'},h('label',{},'Link GitHub'),h('input',{value:f.github,onChange:upd('github'),placeholder:'https://github.com/...'})),
+      h('div',{className:'form-group'},h('label',{},'O que aprendi'),h('textarea',{value:f.learned,onChange:upd('learned'),placeholder:'Aprendizados deste projeto...'})),
+      h('div',{className:'modal-footer'},
+        h('button',{className:'btn btn-ghost',onClick:()=>setModal(false)},'Cancelar'),
+        h('button',{className:'btn btn-primary',onClick:save},'Salvar')
+      )
+    )
+  );
+};
+
+// ── STUDY ──────────────────────────────────────────────────────
+const Study=({study,setStudy})=>{
+  const[modal,setModal]=useState(false);
+  const[f,setF]=useState({date:today(),materia:'Algoritmos e Programação 1',conteudo:'',horas:1,obs:''});
+  const upd=k=>e=>setF({...f,[k]:e.target.type==='range'?Number(e.target.value):e.target.value});
+  const save=()=>{
+    if(!f.materia.trim()||!f.conteudo.trim())return;
+    setStudy([{id:uid(),...f},...study]);
+    setModal(false);
+    setF({date:today(),materia:'Algoritmos e Programação 1',conteudo:'',horas:1,obs:''});
+  };
+  const del=(id)=>setStudy(study.filter(s=>s.id!==id));
+  const totalH=study.reduce((a,s)=>a+(s.horas||0),0);
+  const materias={};
+  study.forEach(s=>{materias[s.materia]=(materias[s.materia]||0)+(s.horas||0)});
+  const topMat=Object.entries(materias).sort((a,b)=>b[1]-a[1]);
+  const maxH=topMat.length?topMat[0][1]:1;
+  return h('div',{},
+    h('div',{className:'sec-hdr'},
+      h('div',{},h('div',{className:'page-title'},'📚 Estudos'),h('div',{className:'page-sub'},`${Math.round(totalH*10)/10}h no total`)),
+      h('button',{className:'btn btn-primary',onClick:()=>setModal(true)},'+ Registrar sessão')
+    ),
+    h('div',{className:'grid-3',style:{marginBottom:16}},
+      h('div',{className:'stat'},h('div',{className:'stat-val'},`${Math.round(totalH*10)/10}h`),h('div',{className:'stat-label'},'Total')),
+      h('div',{className:'stat'},h('div',{className:'stat-val'},study.length),h('div',{className:'stat-label'},'Sessões')),
+      h('div',{className:'stat'},h('div',{className:'stat-val'},topMat.length>0?topMat[0][0].split(' ')[0]:'—'),h('div',{className:'stat-label'},'Matéria principal'))
+    ),
+    topMat.length>0&&h('div',{className:'card',style:{marginBottom:16}},
+      h('div',{className:'card-title'},'Horas por matéria'),
+      topMat.map(([m,h2])=>h('div',{key:m,style:{marginBottom:8}},
+        h('div',{style:{display:'flex',justifyContent:'space-between',fontSize:12,marginBottom:3}},h('span',{},m),h('span',{style:{fontWeight:600,color:'var(--pink-dark)'}},`${Math.round(h2*10)/10}h`)),
+        h('div',{className:'progress-wrap'},h('div',{className:'progress-fill',style:{width:`${h2/maxH*100}%`}}))
+      ))
+    ),
+    h('div',{className:'card'},
+      h('div',{className:'card-title'},'Sessões de estudo'),
+      study.length===0?h('div',{className:'empty',style:{padding:'20px'}},h('div',{className:'empty-text'},'Nenhuma sessão registrada')):
+      study.map(s=>h('div',{key:s.id,className:'study-row'},
+        h('div',{style:{minWidth:38,height:38,borderRadius:8,background:'var(--pink-light)',display:'flex',alignItems:'center',justifyContent:'center'}},
+          h('div',{style:{fontSize:11,fontWeight:700,color:'var(--pink-dark)'}},`${Math.round(s.horas*10)/10}h`)
+        ),
+        h('div',{style:{flex:1}},
+          h('div',{style:{fontWeight:500,fontSize:13}},s.materia),
+          h('div',{style:{fontSize:12,color:'var(--text2)'}},s.conteudo),
+          s.obs&&h('div',{style:{fontSize:11,color:'var(--text3)',marginTop:2}},s.obs),
+          h('div',{style:{fontSize:11,color:'var(--text3)',marginTop:2}},fmt(s.date))
+        ),
+        h('button',{className:'btn btn-ghost',style:{padding:'4px 8px',fontSize:12},onClick:()=>del(s.id)},'🗑️')
+      ))
+    ),
+    h(Modal,{open:modal,onClose:()=>setModal(false),title:'Nova sessão de estudo'},
+      h('div',{className:'form-group'},h('label',{},'Data'),h('input',{type:'date',value:f.date,onChange:upd('date')})),
+      h('div',{className:'form-group'},h('label',{},'Matéria'),h('input',{value:f.materia,onChange:upd('materia'),placeholder:'Ex: Cálculo 1, Python...'})),
+      h('div',{className:'form-group'},h('label',{},'Conteúdo estudado'),h('textarea',{value:f.conteudo,onChange:upd('conteudo'),placeholder:'O que você estudou?'})),
+      h('div',{className:'form-group'},h('label',{},`Horas: ${f.horas}h`),h('input',{type:'range',min:0.5,max:8,step:0.5,value:f.horas,onChange:upd('horas')})),
+      h('div',{className:'form-group'},h('label',{},'Observações'),h('input',{value:f.obs,onChange:upd('obs'),placeholder:'Dificuldades, dúvidas...'})),
+      h('div',{className:'modal-footer'},
+        h('button',{className:'btn btn-ghost',onClick:()=>setModal(false)},'Cancelar'),
+        h('button',{className:'btn btn-primary',onClick:save},'Salvar')
+      )
+    )
+  );
+};
+
+// ── REFLECTIONS ────────────────────────────────────────────────
+const REFL_CATS=['Semanal','Mensal','Meta','Geral'];
+const Reflections=({reflections,setReflections})=>{
+  const[modal,setModal]=useState(false);
+  const[f,setF]=useState({date:today(),title:'',text:'',cat:'Semanal'});
+  const upd=k=>e=>setF({...f,[k]:e.target.value});
+  const save=()=>{
+    if(!f.title.trim()||!f.text.trim())return;
+    setReflections([{id:uid(),...f},...reflections]);
+    setModal(false);
+    setF({date:today(),title:'',text:'',cat:'Semanal'});
+  };
+  const del=(id)=>setReflections(reflections.filter(r=>r.id!==id));
+  return h('div',{},
+    h('div',{className:'sec-hdr'},
+      h('div',{},h('div',{className:'page-title'},'📝 Reflexões'),h('div',{className:'page-sub'},'Seu diário de desenvolvimento')),
+      h('button',{className:'btn btn-primary',onClick:()=>setModal(true)},'+ Nova reflexão')
+    ),
+    reflections.length===0?h('div',{className:'empty'},h('div',{className:'empty-icon'},'📝'),h('div',{className:'empty-text'},'Registre sua primeira reflexão')):
+    reflections.map(r=>h('div',{key:r.id,className:'refl-card'},
+      h('div',{style:{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:6}},
+        h('div',{},h('div',{style:{fontWeight:600,fontSize:14}},r.title)),
+        h('button',{className:'btn btn-ghost',style:{padding:'4px 8px',fontSize:12},onClick:()=>del(r.id)},'🗑️')
+      ),
+      h('div',{style:{fontSize:12,color:'var(--text3)',marginBottom:6}},`${fmt(r.date)} · `,h('span',{className:'badge badge-pink'},r.cat)),
+      h('div',{style:{fontSize:13,color:'var(--text)',lineHeight:'1.6',whiteSpace:'pre-wrap'}},r.text)
+    )),
+    h(Modal,{open:modal,onClose:()=>setModal(false),title:'Nova reflexão'},
+      h('div',{className:'form-row'},
+        h('div',{className:'form-group'},h('label',{},'Data'),h('input',{type:'date',value:f.date,onChange:upd('date')})),
+        h('div',{className:'form-group'},h('label',{},'Categoria'),h('select',{value:f.cat,onChange:upd('cat')},REFL_CATS.map(c=>h('option',{key:c,value:c},c))))
+      ),
+      h('div',{className:'form-group'},h('label',{},'Título'),h('input',{value:f.title,onChange:upd('title'),placeholder:'Título da reflexão'})),
+      h('div',{className:'form-group'},h('label',{},'Reflexão'),h('textarea',{value:f.text,onChange:upd('text'),style:{minHeight:150},placeholder:'O que aprendi? O que realizei? Quais dificuldades?'})),
+      h('div',{className:'modal-footer'},
+        h('button',{className:'btn btn-ghost',onClick:()=>setModal(false)},'Cancelar'),
+        h('button',{className:'btn btn-primary',onClick:save},'Salvar')
+      )
+    )
+  );
+};
+
+// ── PDI ────────────────────────────────────────────────────────
+const PRAZO_TABS=['short','mid','long'];
+const PRAZO_LABELS={short:'Curto prazo',mid:'Médio prazo',long:'Longo prazo'};
+const PDI=({pdi,setPdi})=>{
+  const[tab,setTab]=useState('short');
+  const[modal,setModal]=useState(false);
+  const[f,setF]=useState({title:'',desc:'',status:'Não iniciado',prazo:''});
+  const upd=k=>e=>setF({...f,[k]:e.target.value});
+  const save=()=>{
+    if(!f.title.trim())return;
+    setPdi({...pdi,[tab]:[{id:uid(),...f},...(pdi[tab]||[])]});
+    setModal(false);setF({title:'',desc:'',status:'Não iniciado',prazo:''});
+  };
+  const del=(id)=>setPdi({...pdi,[tab]:pdi[tab].filter(o=>o.id!==id)});
+  const toggle=(id)=>setPdi({...pdi,[tab]:pdi[tab].map(o=>o.id===id?{...o,status:o.status==='Concluído'?'Em andamento':'Concluído'}:o)});
+  const list=pdi[tab]||[];
+  return h('div',{},
+    h('div',{className:'sec-hdr'},
+      h('div',{},h('div',{className:'page-title'},'🎯 Meu PDI'),h('div',{className:'page-sub'},'Plano de Desenvolvimento Individual')),
+      h('button',{className:'btn btn-primary',onClick:()=>setModal(true)},'+ Novo objetivo')
+    ),
+    h('div',{className:'tabs'},PRAZO_TABS.map(t=>h('div',{key:t,className:`tab${tab===t?' active':''}`,onClick:()=>setTab(t)},PRAZO_LABELS[t]))),
+    list.length===0?h('div',{className:'empty'},h('div',{className:'empty-icon'},'🎯'),h('div',{className:'empty-text'},`Nenhum objetivo de ${PRAZO_LABELS[tab].toLowerCase()}`)):
+    list.map(o=>h('div',{key:o.id,className:'obj-card'},
+      h('div',{className:'obj-header'},
+        h('div',{className:`obj-check${o.status==='Concluído'?' done':''}`,onClick:()=>toggle(o.id)},o.status==='Concluído'&&h('span',{className:'check-icon'},'✓')),
+        h('div',{style:{flex:1}},
+          h('div',{style:{display:'flex',alignItems:'center',gap:6,flexWrap:'wrap'}},
+            h('span',{style:{fontWeight:600,fontSize:14,textDecoration:o.status==='Concluído'?'line-through':'none'}},o.title),
+            h('span',{className:statusBadge(o.status)},o.status)
+          ),
+          o.desc&&h('div',{style:{fontSize:12,color:'var(--text2)',marginTop:4}},o.desc),
+          o.prazo&&h('div',{style:{fontSize:11,color:'var(--text3)',marginTop:3}},`Prazo: ${fmt(o.prazo)}`)
+        ),
+        h('button',{className:'btn btn-ghost',style:{padding:'4px 8px',fontSize:12},onClick:()=>del(o.id)},'🗑️')
+      )
+    )),
+    h(Modal,{open:modal,onClose:()=>setModal(false),title:`Novo objetivo — ${PRAZO_LABELS[tab]}`},
+      h('div',{className:'form-group'},h('label',{},'Título'),h('input',{value:f.title,onChange:upd('title'),placeholder:'Ex: Aprender estruturas de dados'})),
+      h('div',{className:'form-group'},h('label',{},'Descrição'),h('textarea',{value:f.desc,onChange:upd('desc'),placeholder:'Detalhes do objetivo...'})),
+      h('div',{className:'form-row'},
+        h('div',{className:'form-group'},h('label',{},'Status'),h('select',{value:f.status,onChange:upd('status')},STATS.map(s=>h('option',{key:s,value:s},s)))),
+        h('div',{className:'form-group'},h('label',{},'Prazo'),h('input',{type:'date',value:f.prazo,onChange:upd('prazo')}))
+      ),
+      h('div',{className:'modal-footer'},
+        h('button',{className:'btn btn-ghost',onClick:()=>setModal(false)},'Cancelar'),
+        h('button',{className:'btn btn-primary',onClick:save},'Salvar')
+      )
+    )
+  );
+};
+
+// ── ACADEMIC ───────────────────────────────────────────────────
+const Academic=({discs,setDiscs})=>{
+  const[modal,setModal]=useState(false);
+  const[f,setF]=useState({nome:'',prof:'',semestre:'1º',ch:80,nota:'',freq:'',status:'Em andamento',obs:''});
+  const upd=k=>e=>setF({...f,[k]:e.target.value});
+  const save=()=>{
+    if(!f.nome.trim())return;
+    setDiscs([{id:uid(),...f},...discs]);
+    setModal(false);
+    setF({nome:'',prof:'',semestre:'1º',ch:80,nota:'',freq:'',status:'Em andamento',obs:''});
+  };
+  const del=(id)=>setDiscs(discs.filter(d=>d.id!==id));
+  return h('div',{},
+    h('div',{className:'sec-hdr'},
+      h('div',{},h('div',{className:'page-title'},'🎓 Acadêmico'),h('div',{className:'page-sub'},`${discs.length} disciplinas`)),
+      h('button',{className:'btn btn-primary',onClick:()=>setModal(true)},'+ Nova disciplina')
+    ),
+    discs.length===0?h('div',{className:'empty'},h('div',{className:'empty-icon'},'🎓'),h('div',{className:'empty-text'},'Nenhuma disciplina cadastrada')):
+    discs.map(d=>h('div',{key:d.id,className:'card',style:{marginBottom:10}},
+      h('div',{style:{display:'flex',justifyContent:'space-between',alignItems:'flex-start'}},
+        h('div',{},
+          h('div',{style:{fontWeight:600,fontSize:14,marginBottom:4}},d.nome),
+          h('div',{style:{display:'flex',gap:6,flexWrap:'wrap',marginBottom:6}},
+            h('span',{className:statusBadge(d.status)},d.status),
+            d.semestre&&h('span',{className:'badge badge-gray'},d.semestre+' semestre'),
+            d.ch&&h('span',{className:'badge badge-gray'},d.ch+'h')
+          ),
+          d.nota&&h('div',{style:{fontSize:13}},`Nota: `,h('strong',{},d.nota)),
+          d.freq&&h('div',{style:{fontSize:13}},`Frequência: `,h('strong',{},d.freq+'%')),
+          d.obs&&h('div',{style:{fontSize:12,color:'var(--text2)',marginTop:4}},d.obs)
+        ),
+        h('button',{className:'btn btn-ghost',style:{padding:'4px 8px',fontSize:12},onClick:()=>del(d.id)},'🗑️')
+      )
+    )),
+    h(Modal,{open:modal,onClose:()=>setModal(false),title:'Nova disciplina'},
+      h('div',{className:'form-group'},h('label',{},'Nome'),h('input',{value:f.nome,onChange:upd('nome'),placeholder:'Ex: Cálculo 1'})),
+      h('div',{className:'form-row'},
+        h('div',{className:'form-group'},h('label',{},'Professor'),h('input',{value:f.prof,onChange:upd('prof'),placeholder:'Opcional'})),
+        h('div',{className:'form-group'},h('label',{},'Semestre'),h('input',{value:f.semestre,onChange:upd('semestre'),placeholder:'Ex: 1º'}))
+      ),
+      h('div',{className:'form-row'},
+        h('div',{className:'form-group'},h('label',{},'Carga horária'),h('input',{type:'number',value:f.ch,onChange:upd('ch')})),
+        h('div',{className:'form-group'},h('label',{},'Status'),h('select',{value:f.status,onChange:upd('status')},['Em andamento','Concluída','Reprovado'].map(s=>h('option',{key:s,value:s},s))))
+      ),
+      h('div',{className:'form-row'},
+        h('div',{className:'form-group'},h('label',{},'Nota'),h('input',{value:f.nota,onChange:upd('nota'),placeholder:'Ex: 8.5'})),
+        h('div',{className:'form-group'},h('label',{},'Frequência (%)'),h('input',{type:'number',value:f.freq,onChange:upd('freq'),placeholder:'Ex: 90'}))
+      ),
+      h('div',{className:'form-group'},h('label',{},'Observações'),h('textarea',{value:f.obs,onChange:upd('obs'),placeholder:'Dificuldades, anotações...'})),
+      h('div',{className:'modal-footer'},
+        h('button',{className:'btn btn-ghost',onClick:()=>setModal(false)},'Cancelar'),
+        h('button',{className:'btn btn-primary',onClick:save},'Salvar')
+      )
+    )
+  );
+};
+
+// ── EVOLUTION ──────────────────────────────────────────────────
+const Evolution=({goals,skills,study,projects,timeline,setTimeline})=>{
+  const[modal,setModal]=useState(false);
+  const[f,setF]=useState({date:today(),text:''});
+  const upd=k=>e=>setF({...f,[k]:e.target.value});
+  const save=()=>{
+    if(!f.text.trim())return;
+    setTimeline([{id:uid(),...f},...timeline].sort((a,b)=>b.date.localeCompare(a.date)));
+    setModal(false);setF({date:today(),text:''});
+  };
+  const del=(id)=>setTimeline(timeline.filter(t=>t.id!==id));
+  const concl=goals.filter(g=>g.status==='Concluído').length;
+  const totalH=study.reduce((a,s)=>a+(s.horas||0),0);
+  const avgSkill=skills.length?Math.round(skills.reduce((a,s)=>a+(s.atual||0),0)/skills.length):0;
+  return h('div',{},
+    h('div',{className:'sec-hdr'},
+      h('div',{},h('div',{className:'page-title'},'📈 Evolução'),h('div',{className:'page-sub'},'Sua jornada de desenvolvimento')),
+      h('button',{className:'btn btn-primary',onClick:()=>setModal(true)},'+ Acontecimento')
+    ),
+    h('div',{className:'grid-4',style:{marginBottom:16}},
+      h('div',{className:'stat'},h('div',{className:'stat-val'},concl),h('div',{className:'stat-label'},'Metas concluídas')),
+      h('div',{className:'stat'},h('div',{className:'stat-val'},projects.filter(p=>p.status==='Concluído').length),h('div',{className:'stat-label'},'Projetos concluídos')),
+      h('div',{className:'stat'},h('div',{className:'stat-val'},`${Math.round(totalH*10)/10}h`),h('div',{className:'stat-label'},'Horas estudadas')),
+      h('div',{className:'stat'},h('div',{className:'stat-val'},`${avgSkill}%`),h('div',{className:'stat-label'},'Média habilidades'))
+    ),
+    h('div',{className:'grid-2',style:{marginBottom:16}},
+      h('div',{className:'card'},
+        h('div',{className:'card-title'},'Habilidades — atual vs meta'),
+        skills.slice(0,6).map(sk=>h('div',{key:sk.id,style:{marginBottom:8}},
+          h('div',{style:{display:'flex',justifyContent:'space-between',fontSize:12,marginBottom:3}},
+            h('span',{style:{fontWeight:500}},sk.name),
+            h('span',{style:{color:'var(--pink-dark)',fontWeight:600}},`${sk.atual}% / ${sk.desejado}%`)
+          ),
+          h('div',{style:{position:'relative',background:'#f5e6ea',borderRadius:99,height:8,overflow:'hidden'}},
+            h('div',{style:{position:'absolute',left:0,top:0,height:'100%',borderRadius:99,background:'#fbbdd0',width:`${sk.desejado}%`}}),
+            h('div',{style:{position:'absolute',left:0,top:0,height:'100%',borderRadius:99,background:'var(--pink-dark)',width:`${sk.atual}%`}})
+          )
+        ))
+      ),
+      h('div',{className:'card'},
+        h('div',{className:'card-title'},'Metas por categoria'),
+        CATS.map(cat=>{
+          const n=goals.filter(g=>g.cat===cat).length;
+          if(!n)return null;
+          const c=goals.filter(g=>g.cat===cat&&g.status==='Concluído').length;
+          return h('div',{key:cat,style:{marginBottom:8}},
+            h('div',{style:{display:'flex',justifyContent:'space-between',fontSize:12,marginBottom:3}},h('span',{},cat),h('span',{style:{color:'var(--pink-dark)',fontWeight:600}},`${c}/${n}`)),
+            h(ProgBar,{pct:n?Math.round(c/n*100):0})
+          );
+        })
+      )
+    ),
+    h('div',{className:'card'},
+      h('div',{className:'card-title'},'Linha do tempo'),
+      timeline.length===0?h('div',{className:'empty',style:{padding:'20px'}},h('div',{className:'empty-text'},'Nenhum acontecimento registrado')):
+      h('div',{},
+        timeline.sort((a,b)=>b.date.localeCompare(a.date)).map((t,i)=>h('div',{key:t.id,className:'timeline-item'},
+          h('div',{style:{display:'flex',flexDirection:'column',alignItems:'center'}},
+            h('div',{className:'timeline-dot'}),
+            i<timeline.length-1&&h('div',{className:'timeline-line',style:{flex:1,minHeight:20}})
+          ),
+          h('div',{style:{flex:1,paddingBottom:10}},
+            h('div',{style:{fontSize:11,color:'var(--text3)',marginBottom:2}},fmt(t.date)),
+            h('div',{style:{fontSize:13,color:'var(--text)'}},t.text)
+          ),
+          h('button',{style:{background:'none',border:'none',cursor:'pointer',color:'var(--text3)',fontSize:12,alignSelf:'flex-start'},onClick:()=>del(t.id)},'✕')
+        ))
+      )
+    ),
+    h(Modal,{open:modal,onClose:()=>setModal(false),title:'Novo acontecimento'},
+      h('div',{className:'form-group'},h('label',{},'Data'),h('input',{type:'date',value:f.date,onChange:upd('date')})),
+      h('div',{className:'form-group'},h('label',{},'Descrição'),h('input',{value:f.text,onChange:upd('text'),placeholder:'Ex: Completei meu primeiro projeto em C'})),
+      h('div',{className:'modal-footer'},
+        h('button',{className:'btn btn-ghost',onClick:()=>setModal(false)},'Cancelar'),
+        h('button',{className:'btn btn-primary',onClick:save},'Salvar')
+      )
+    )
+  );
+};
+
+// ── PORTFOLIO ──────────────────────────────────────────────────
+const Portfolio=({skills,projects})=>{
+  const techSkills=skills.filter(s=>s.cat==='Tecnologia');
+  return h('div',{},
+    h('div',{className:'page-header'},h('div',{className:'page-title'},'👤 Portfólio'),h('div',{className:'page-sub'},'Sua presença profissional')),
+    h('div',{className:'portfolio-section'},
+      h('div',{className:'card-title'},'Sobre mim'),
+      h('div',{style:{fontSize:13,color:'var(--text2)',lineHeight:1.7}},'Estudante de tecnologia, apaixonado por programação e desenvolvimento de software. Cursando o primeiro semestre e desenvolvendo habilidades em C, Python e desenvolvimento web.')
+    ),
+    techSkills.length>0&&h('div',{className:'portfolio-section'},
+      h('div',{className:'card-title'},'Habilidades técnicas'),
+      h('div',{style:{display:'flex',flexWrap:'wrap',gap:8}},
+        techSkills.map(s=>h('div',{key:s.id,style:{display:'flex',alignItems:'center',gap:6,background:'var(--pink-light)',borderRadius:8,padding:'5px 10px'}},
+          h('span',{style:{fontSize:13,fontWeight:500,color:'var(--pink-dark)'}},s.name),
+          h('span',{style:{fontSize:11,color:'var(--text3)'}},`${s.atual}%`)
+        ))
+      )
+    ),
+    projects.length>0&&h('div',{className:'portfolio-section'},
+      h('div',{className:'card-title'},'Projetos'),
+      h('div',{className:'grid-2'},
+        projects.map(p=>h('div',{key:p.id,className:'proj-card'},
+          h('div',{className:'proj-title'},p.name),
+          h('div',{className:'proj-desc'},p.desc),
+          p.techs&&p.techs.length>0&&h('div',{},p.techs.map(t=>h('span',{key:t,className:'tag'},t))),
+          h('span',{className:statusBadge(p.status)},p.status)
+        ))
+      )
+    )
+  );
+};
+
+// ── NAVIGATION ─────────────────────────────────────────────────
+const NAV=[
+  {id:'dashboard',icon:'🏠',label:'Dashboard'},
+  {id:'pdi',icon:'🎯',label:'Meu PDI'},
+  {id:'goals',icon:'✅',label:'Metas'},
+  {id:'study',icon:'📚',label:'Estudos'},
+  {id:'academic',icon:'🎓',label:'Acadêmico'},
+  {id:'skills',icon:'💻',label:'Habilidades'},
+  {id:'projects',icon:'🚀',label:'Projetos'},
+  {id:'evolution',icon:'📈',label:'Evolução'},
+  {id:'reflections',icon:'📝',label:'Reflexões'},
+  {id:'portfolio',icon:'👤',label:'Portfólio'},
+];
+
+// ── APP ────────────────────────────────────────────────────────
+const App=()=>{
+  const[page,setPage]=useState('dashboard');
+  const[sidebarOpen,setSidebarOpen]=useState(false);
+  const[goals,setGoalsRaw]=useState(()=>LS('goals',SEED_GOALS));
+  const[skills,setSkillsRaw]=useState(()=>LS('skills',SEED_SKILLS));
+  const[projects,setProjectsRaw]=useState(()=>LS('projects',SEED_PROJECTS));
+  const[study,setStudyRaw]=useState(()=>LS('study',SEED_STUDY));
+  const[reflections,setReflRaw]=useState(()=>LS('reflections',SEED_REFLS));
+  const[pdi,setPdiRaw]=useState(()=>LS('pdi',SEED_PDI));
+  const[discs,setDiscsRaw]=useState(()=>LS('discs',SEED_DISC));
+  const[timeline,setTimelineRaw]=useState(()=>LS('timeline',SEED_TIMELINE));
+  const mk=(key,setter)=>v=>{SS(key,v);setter(v)};
+  const setGoals=mk('goals',setGoalsRaw);
+  const setSkills=mk('skills',setSkillsRaw);
+  const setProjects=mk('projects',setProjectsRaw);
+  const setStudy=mk('study',setStudyRaw);
+  const setReflections=mk('reflections',setReflRaw);
+  const setPdi=mk('pdi',setPdiRaw);
+  const setDiscs=mk('discs',setDiscsRaw);
+  const setTimeline=mk('timeline',setTimelineRaw);
+  const nav=(id)=>{setPage(id);setSidebarOpen(false)};
+  const renderPage=()=>{
+    switch(page){
+      case 'dashboard':return h(Dashboard,{goals,skills,projects,study,reflections});
+      case 'pdi':return h(PDI,{pdi,setPdi});
+      case 'goals':return h(Goals,{goals,setGoals});
+      case 'study':return h(Study,{study,setStudy});
+      case 'academic':return h(Academic,{discs,setDiscs});
+      case 'skills':return h(Skills,{skills,setSkills});
+      case 'projects':return h(Projects,{projects,setProjects});
+      case 'evolution':return h(Evolution,{goals,skills,study,projects,timeline,setTimeline});
+      case 'reflections':return h(Reflections,{reflections,setReflections});
+      case 'portfolio':return h(Portfolio,{skills,projects});
+      default:return null;
+    }
+  };
+  return h('div',{style:{display:'flex',minHeight:'100vh'}},
+    sidebarOpen&&h('div',{style:{position:'fixed',inset:0,background:'rgba(0,0,0,0.3)',zIndex:99},onClick:()=>setSidebarOpen(false)}),
+    h('button',{className:'mobile-menu-btn',onClick:()=>setSidebarOpen(!sidebarOpen)},'☰'),
+    h('div',{className:`sidebar${sidebarOpen?' open':''}`},
+      h('div',{className:'sidebar-logo'},
+        h('div',{className:'logo-text'},'KStudy'),
+        h('div',{className:'logo-sub'},'Seu espaço de desenvolvimento')
+      ),
+      h('nav',{className:'sidebar-nav'},
+        NAV.map(n=>h('div',{key:n.id,className:`nav-item${page===n.id?' active':''}`,onClick:()=>nav(n.id)},
+          h('span',{className:'nav-icon'},n.icon),h('span',{},n.label)
+        ))
+      ),
+      h('div',{className:'sidebar-footer'},'KStudy v1.0 · localStorage')
+    ),
+    h('main',{className:'main'},renderPage())
+  );
+};
+
+ReactDOM.createRoot(document.getElementById('root')).render(h(App,null));
+</script>
+</body>
+</html>
